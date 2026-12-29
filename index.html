@@ -33,7 +33,7 @@ button.pri{background:var(--acc)}
 #dp button{position:absolute;width:50px;height:50px;padding:0;font-size:20px;background:#2c3352;color:#fff;border-color:#0c0f1c;box-shadow:0 3px 0 #0c0f1c}
 #dp .u{left:50px;top:0}#dp .d{left:50px;top:100px}#dp .l{left:0;top:50px}#dp .r{left:100px;top:50px}
 #ab{display:flex;gap:12px;align-items:center}
-#pad.icy{position:relative}#ipad{display:none;position:absolute;z-index:3;border-radius:26px;background:radial-gradient(circle at 50% 40%,#3f6f9e,#24395f);border:3px solid #8fd6ff;box-shadow:inset 0 3px 14px rgba(0,0,0,.45);touch-action:none;overflow:hidden;cursor:pointer}#pad.icy #ipad{display:block}#pad.icy #dp{visibility:hidden}#ipad i{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .15s}#ipad.go i{opacity:1}#ipad .ring{width:92px;height:92px;margin:-46px;border:2px solid rgba(255,255,255,.35)}#ipad .knob{width:50px;height:50px;margin:-25px;background:radial-gradient(circle at 35% 30%,#fff,#a9dcff);box-shadow:0 3px 9px rgba(0,0,0,.45)}#ipad span{position:absolute;inset:0;display:grid;place-items:center;font:800 14px system-ui;color:#d8f1ff;pointer-events:none;transition:opacity .3s}#ipad.used span{opacity:0}
+#stage,#pad{isolation:isolate}#pad.icy{position:relative}#ipad{display:none;position:absolute;z-index:3;border-radius:26px;background:radial-gradient(circle at 50% 40%,#3f6f9e,#24395f);border:3px solid #8fd6ff;box-shadow:inset 0 3px 14px rgba(0,0,0,.45);touch-action:none;overflow:hidden;cursor:pointer}#pad.icy #ipad{display:block}#pad.icy #dp{visibility:hidden}#ipad i{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .15s}#ipad.go i{opacity:1}#ipad .ring{width:92px;height:92px;margin:-46px;border:2px solid rgba(255,255,255,.35)}#ipad .knob{width:50px;height:50px;margin:-25px;background:radial-gradient(circle at 35% 30%,#fff,#a9dcff);box-shadow:0 3px 9px rgba(0,0,0,.45)}#ipad span{position:absolute;inset:0;display:grid;place-items:center;font:800 14px system-ui;color:#d8f1ff;pointer-events:none;transition:opacity .3s}#ipad.used span{opacity:0}
 #ab button{width:62px;height:62px;border-radius:50%;font-weight:700;font-size:18px;color:#fff;border-color:#0c0f1c;box-shadow:0 3px 0 #0c0f1c}
 #bA{background:#d9534f}#bB{background:#3d78c9;margin-top:34px}#bM{background:#2c3352;color:#fff;border-color:#0c0f1c;box-shadow:0 3px 0 #0c0f1c;font-size:13px;font-weight:700;padding:8px 26px;margin-bottom:2px}
 #keys{font-size:11px;opacity:.6;text-align:center;padding:0 8px}
@@ -305,9 +305,9 @@ textarea.code,.lcode{width:100%;border:0;border-radius:13px;box-shadow:0 0 0 1.5
   <div id="screen"></div>
   <div id="toast" role="status"></div>
 </div>
-<script src="js/firebase-sdk.js"></script>
-<script src="js/firebase-config.js"></script>
-<script src="js/online.js"></script>
-<script src="js/game.js"></script>
+<script src="js/firebase-sdk.js?v=2b2b8b77"></script>
+<script src="js/firebase-config.js?v=3de7d0f4"></script>
+<script src="js/online.js?v=50489389"></script>
+<script src="js/game.js?v=8958f788"></script>
 </body>
 </html>
