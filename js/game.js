@@ -723,7 +723,7 @@ M('tide','Tide Crash','Water',75,95);
 M('tsunami','Tsunami Fang','Water',90,90);
 M('leaf','Leaf Flick','Grass',40,100);
 M('vine','Vine Lash','Grass',55,100);
-M('spore','Spore Cloud','Grass',0,70,{st:'sleep'});
+M('spore','Spore Cloud','Grass',0,50,{st:'sleep'});
 M('root','Root Slam','Grass',75,95);
 M('canopy','Canopy Crush','Grass',90,90);
 M('ember','Ember Spit','Fire',40,100,{st:'burn',ch:10});
@@ -731,7 +731,7 @@ M('fdash','Flame Dash','Fire',55,100);
 M('scorch','Scorch','Fire',70,95,{st:'burn',ch:20});
 M('inferno','Inferno Howl','Fire',90,90,{st:'burn',ch:20});
 M('zap','Zap','Electric',40,100,{st:'para',ch:10});
-M('static','Static Field','Electric',0,85,{st:'para'});
+M('static','Static Field','Electric',0,50,{st:'para'});
 M('spark','Spark Dash','Electric',60,100);
 M('tpounce','Thunder Pounce','Electric',80,95,{st:'para',ch:10});
 M('pebble','Pebble Toss','Rock',40,100);
@@ -804,7 +804,7 @@ M('citrus','Citrus Bloom','Grass',85,95,{drain:.25});
 M('boo','Boo!','Ghost',40,100,{stat:'atk',d:-1,ch:10});
 M('scald','Haunted Tea','Ghost',55,100,{st:'burn',ch:20});
 M('saucer','Flying Saucers','Ghost',65,95);
-M('possess','Possess','Ghost',0,75,{st:'sleep'});
+M('possess','Possess','Ghost',0,50,{st:'sleep'});
 M('polter','Poltergeist Party','Ghost',80,95,{stat:'def',d:-1,ch:20});
 M('lastpour','The Last Pour','Ghost',95,90,{drain:.25});
 M('soulcleave','Soul Cleave','Ghost',75,100);
@@ -836,7 +836,7 @@ M('swampsurge','Swamp Surge','Water',105,85,{st:'poison',ch:20});
 M('silkshot','Silk Shot','Grass',0,95,{stat:'spd',d:-1});
 M('petalflick','Petal Flick','Grass',40,100);
 M('scuttle','Scuttle Strike','Bug',50,100,{stat:'spd',d:1,self:1,ch:30});
-M('pollen','Pollen Puff','Grass',0,70,{st:'sleep'});
+M('pollen','Pollen Puff','Grass',0,50,{st:'sleep'});
 M('thornweb','Thorn Web','Grass',70,95,{st:'para',ch:20});
 M('bloomdrain','Bloom Drain','Grass',65,100,{drain:.5});
 M('orchidwaltz','Orchid Waltz','Grass',90,90,{stat:'spd',d:1,self:1,ch:50});
@@ -852,7 +852,7 @@ M('sicklefin','Sickle Fin','Water',70,95);
 M('voltwake','Volt Wake','Electric',75,95,{st:'para',ch:20});
 M('highbeams','High Beams','Dark',0,95,{stat:'def',d:-1});
 M('crushdepth','Crushing Depth','Water',90,90,{stat:'spd',d:-1,ch:30});
-M('lanternlure','Lantern Lure','Dark',0,75,{st:'sleep'});
+M('lanternlure','Lantern Lure','Dark',0,50,{st:'sleep'});
 M('biggulp','Big Gulp','Dark',75,95,{drain:.3});
 M('clamsnap','Clam Snap','Water',65,95);
 M('reefspur','Reef Spur','Rock',65,95);
@@ -1080,7 +1080,8 @@ const mkEgg = sp => ({sp, egg: true, lvl: 1, xp: 0, hp: 0, mv: [], pp: [], st: n
 const monUrl = (m, side) => m.egg ? 'assets/creatures/egg_' + m.sp + '.webp' : 'assets/creatures/' + SP[m.sp].spr + '_' + side + (m.alt ? '_alt' : '') + '.webp'; // alt = rare colour-swapped version
 const ALT_ODDS = 1/200, LEG_ALT = 1/1000, rollAlt = sp => Math.random() < (SP[sp].legend ? LEG_ALT : ALT_ODDS); // star-coloured: 1 in 200, legendaries 1 in 1,000
 const sprUrl = (sp, side) => 'assets/creatures/' + SP[sp].spr + '_' + side + '.webp';
-const chips = sp => SP[sp].t.map(t => `<span class="chip" style="background:${TYPE_COL[t]}">${t}</span>`).join(' ');
+const TYN = {}, tyn = t => TYN[t] || t; /* what a type is called on screen. The Spanish version fills this in (i18n/) */
+const chips = sp => SP[sp].t.map(t => `<span class="chip" style="background:${TYPE_COL[t]}">${tyn(t)}</span>`).join(' ');
 const rnd = n => Math.floor(Math.random()*n);
 const pickW = list => { let t = 0; for (const e of list) t += e[1]; let r = Math.random()*t; for (const e of list){ r -= e[1]; if (r < 0) return e[0]; } return list[0][0]; };
 const shuffle = a => { for (let i = a.length-1; i > 0; i--){ const j = rnd(i+1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -1793,8 +1794,8 @@ const ORB_COL = {orb:['#7ff0dc','#1fa894'], great:['#ffd29a','#e07a2a'], ultra:[
 const itemIcon = k => ORB_COL[k] ? `<span class="orbi" style="--o1:${ORB_COL[k][0]};--o2:${ORB_COL[k][1]}"></span>` : `<img class="ico" src="assets/items/${k}.png" alt="">`;
 async function learnMv(m, id){ // takes a free slot, or asks what to forget
     const v = MV[id];
-    if (m.mv.length < 4){ m.mv.push(id); m.pp.push(v.pp); await pick(`${nm(m)} learned ${v.n}!`, ['OK'], `${v.t} · ${mvInfo(v)} · ${v.pp} uses`); }
-    else for (;;){ const can = m.mv.filter(x => !LOCKED_MV.includes(x)), c = await pick(`Learn ${v.n}?`, [...can.map(x => `Forget ${MV[x].n} <small>(${MV[x].t}, ${mvInfo(MV[x])})</small>`), 'Keep my current moves'], `${nm(m)} wants to learn <b>${v.n}</b> (${v.t}, ${mvInfo(v)}, ${v.pp} uses). Choose a move to replace.`); if (c < 0 || c >= can.length){ if (await sureSkip(m, id)) break; continue; } if (!await sureSwap(m, can[c], id)) continue; const k = m.mv.indexOf(can[c]); m.mv[k] = id; m.pp[k] = v.pp; toast(`${nm(m)} learned ${v.n}!`); break; }}
+    if (m.mv.length < 4){ m.mv.push(id); m.pp.push(v.pp); await pick(`${nm(m)} learned ${v.n}!`, ['OK'], `${tyn(v.t)} · ${mvInfo(v)} · ${v.pp} uses`); }
+    else for (;;){ const can = m.mv.filter(x => !LOCKED_MV.includes(x)), c = await pick(`Learn ${v.n}?`, [...can.map(x => `Forget ${MV[x].n} <small>(${MV[x].t}, ${mvInfo(MV[x])})</small>`), 'Keep my current moves'], `${nm(m)} wants to learn <b>${v.n}</b> (${tyn(v.t)}, ${mvInfo(v)}, ${v.pp} uses). Choose a move to replace.`); if (c < 0 || c >= can.length){ if (await sureSkip(m, id)) break; continue; } if (!await sureSwap(m, can[c], id)) continue; const k = m.mv.indexOf(can[c]); m.mv[k] = id; m.pp[k] = v.pp; toast(`${nm(m)} learned ${v.n}!`); break; }}
 async function useStone(k, m){ // an evolution orb: only a creature with that form reacts
   const id = !m.egg && SP[m.sp].forms && SP[m.sp].forms[k]; if (!id){ sfx('nope'); return toast(m.egg ? 'You hold the orb against the egg. The egg is not impressed.' : `${nm(m)} licks the ${ITEMS[k].n}. Nothing happens. Only a Corvlet reacts to it.`, 3600); }
   if (await pick(`Use the ${ITEMS[k].n}?`, [`Yes, become ${SP[id].n}`, 'Not yet'], `<div class="mvwho"><img src="${monUrl(m, 'f')}" alt=""><span>${nm(m)} (Lv ${m.lvl}) turns into <b>${SP[id].n}</b> ${chips(id)} for good. ${{atk: 'Its Attack', def: 'Its Defense', spd: 'Its Speed'}[SP[id].peak]} becomes 10, and its other two stats are rolled again.</span></div>`) !== 0) return;
@@ -1863,13 +1864,13 @@ function dexScreen(){
   return new Promise(res => { const d = openScreen(''); let page = 0; const flat = window.innerHeight < 430 && window.innerWidth >= 620, cols = flat ? 10 : window.innerWidth >= 620 ? 7 : 5, per = cols*Math.max(flat ? 2 : 3, Math.floor((window.innerHeight - 232)/64)), pages = Math.ceil(DEX.length/per);
     const draw = () => { d.innerHTML = panel(`Creature Log · ${n}/${DEX.length}`, `<div class="muted">Tap a caught creature for its moves. ★ = star-coloured catch.</div><div class="dex" style="grid-template-columns:repeat(${cols},1fr)">${DEX.slice(page*per, page*per + per).map(id => G.caught[id] ? `<div data-id="${id}" style="cursor:pointer"><img src="${sprUrl(id, 'f')}" alt="">${G.alt[id] ? '★' : ''}${dn(id)}</div>` : G.seen[id] ? `<div><img class="shadow" src="${sprUrl(id, 'f')}" alt=""><span class="muted">${dn(id)}</span></div>` : `<div><img style="visibility:hidden" src="${sprUrl(id, 'f')}" alt="">???</div>`).join('')}</div>` + pager(page, pages), 'Close'); }; draw();
     d.addEventListener('click', async e => { if (e.target.closest('button.back')){ closeScreen(d); return res(); } const pg = e.target.closest('[data-pg]'); if (pg){ page = Math.max(0, page + +pg.dataset.pg); return draw(); } const c = e.target.closest('[data-id]'); if (!c) return; const id = c.dataset.id, S = SP[id].sig;
-      await pick(SP[id].n, ['Back'], `<div class="row" style="flex-wrap:nowrap"><img src="${sprUrl(id, 'f')}" alt="" style="width:84px;height:84px;object-fit:contain"><div>${chips(id)}<br>Speed: ${SPD_NAME[SP[id].tier]} (${SPD_TIER[SP[id].tier].join('–')})<br>Defense: ${DEF_NAME[SP[id].tier]} (${DEF_TIER[SP[id].tier].join('–')})<br>${isWildLeg(id) ? 'Attack: the rest, plus 5 legendary points anywhere (20 in all)' : SP[id].tier === 'power' ? 'Attack: high (7–10)' : 'Attack: the rest of its 15 points'}${SP[id].forms ? '<br>Evolves with a Frozen, Steel or Mystic Orb from the arcade' : ''}${SP[id].evo ? `<br>Evolves at Lv ${SP[id].evo[0]} into ${SP[SP[id].evo[1]].n}` : ''}</div></div>${S ? `<b>★ ${S.n}</b> (${S.t}, Lv ${S.lvl}${S.pow ? ', Power ' + S.pow : ''}) <span class="muted">${S.d}</span><br>` : ''}` + SP[id].mv.map(([l, m]) => `Lv ${l} · <span class="chip" style="background:${TYPE_COL[MV[m].t]}">${MV[m].t}</span> <b>${MV[m].n}</b> ${mvInfo(MV[m])} · ${MV[m].pp} uses`).join('<br>')); }); });
+      await pick(SP[id].n, ['Back'], `<div class="row" style="flex-wrap:nowrap"><img src="${sprUrl(id, 'f')}" alt="" style="width:84px;height:84px;object-fit:contain"><div>${chips(id)}<br>Speed: ${SPD_NAME[SP[id].tier]} (${SPD_TIER[SP[id].tier].join('–')})<br>Defense: ${DEF_NAME[SP[id].tier]} (${DEF_TIER[SP[id].tier].join('–')})<br>${isWildLeg(id) ? 'Attack: the rest, plus 5 legendary points anywhere (20 in all)' : SP[id].tier === 'power' ? 'Attack: high (7–10)' : 'Attack: the rest of its 15 points'}${SP[id].forms ? '<br>Evolves with a Frozen, Steel or Mystic Orb from the arcade' : ''}${SP[id].evo ? `<br>Evolves at Lv ${SP[id].evo[0]} into ${SP[SP[id].evo[1]].n}` : ''}</div></div>${S ? `<b>★ ${S.n}</b> (${tyn(S.t)}, Lv ${S.lvl}${S.pow ? ', Power ' + S.pow : ''}) <span class="muted">${S.d}</span><br>` : ''}` + SP[id].mv.map(([l, m]) => `Lv ${l} · <span class="chip" style="background:${TYPE_COL[MV[m].t]}">${tyn(MV[m].t)}</span> <b>${MV[m].n}</b> ${mvInfo(MV[m])} · ${MV[m].pp} uses`).join('<br>')); }); });
 }
 /* ---- the bookshelf: every type, who it beats and who beats it. Read straight from the battle tables, so it is always right ---- */
 const TYPE_SAY = {Normal:'Good at nothing, bad at almost nothing. Like toast.', Fire:'Burns plants, bugs, ice and eyebrows.', Water:'Puts out fires. Wears down rocks. Makes you need to pee.', Grass:'Drinks water, cracks stone, gets eaten by nearly everybody else.', Electric:'Do not mix with a bath.', Ice:'Slippery, sharp, and rude to birds.', Rock:'Throw it. That is the whole plan.', Steel:'Almost nothing gets through. Squeaks a lot.', Poison:'Do not lick. We mean it, Gary.', Flying:'Poops on everything from above.', Dark:'Hides in the shadows and steals your sandwich.', Psychic:'Knows what you did last night.', Radioactive:'Glows in the dark. So will you.', Void:'Nobody has ever come back to write this page.', Princess:'Pretty, sparkly, and hits like a truck.', Fighting:'Has never once used its indoor voice.', Bug:'Small, crunchy, and there are always more.', Ghost:'Goes through walls. And through your fridge.'};
 function typeGuide(){ return new Promise(res => { const T = Object.keys(TYPE_COL), d = openScreen(''); let at = T.indexOf(SP[(G.team.find(m => !m.egg) || {sp:'lunapup'}).sp].t[0]);
-  const chip = t => `<span class="chip" style="background:${TYPE_COL[t]}">${t}</span>`, list = L => L.length ? L.map(chip).join('') : '<em>nothing</em>', row = (a, x, L) => `<div class="tgr"><b>${a}</b><i class="x${x === '×2' ? 2 : 1}">${x}</i><span>${list(L)}</span></div>`;
-  const draw = () => { const t = T[at]; d.innerHTML = panel('Type chart', `<div class="tgg">${T.map((k, i) => `<button data-t="${i}" class="${i === at ? 'on' : ''}" style="--tc:${TYPE_COL[k]}${k.length > 9 ? ';font-size:9px' : ''}">${k}</button>`).join('')}</div><div class="tgb" style="--tc:${TYPE_COL[t]}"><p>${TYPE_SAY[t]}</p><div class="tgh">Your ${t} moves</div>${row('Strong against', '×2', STRONG[t])}${row('Weak against', '×½', WEAK[t])}<div class="tgh">${t} creatures</div>${row('Weak to', '×2', T.filter(k => STRONG[k].includes(t)))}${row('Resist', '×½', T.filter(k => WEAK[k].includes(t)))}</div>`, 'Close', {cls: 'tguide'}); }; draw();
+  const chip = t => `<span class="chip" style="background:${TYPE_COL[t]}">${tyn(t)}</span>`, list = L => L.length ? L.map(chip).join('') : '<em>nothing</em>', row = (a, x, L) => `<div class="tgr"><b>${a}</b><i class="x${x === '×2' ? 2 : 1}">${x}</i><span>${list(L)}</span></div>`;
+  const draw = () => { const t = T[at]; d.innerHTML = panel('Type chart', `<div class="tgg">${T.map((k, i) => `<button data-t="${i}" class="${i === at ? 'on' : ''}" style="--tc:${TYPE_COL[k]}${k.length > 9 ? ';font-size:9px' : ''}">${tyn(k)}</button>`).join('')}</div><div class="tgb" style="--tc:${TYPE_COL[t]}"><p>${TYPE_SAY[t]}</p><div class="tgh">Your ${tyn(t)} moves</div>${row('Strong against', '×2', STRONG[t])}${row('Weak against', '×½', WEAK[t])}<div class="tgh">${tyn(t)} creatures</div>${row('Weak to', '×2', T.filter(k => STRONG[k].includes(t)))}${row('Resist', '×½', T.filter(k => WEAK[k].includes(t)))}</div>`, 'Close', {cls: 'tguide'}); }; draw();
   d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('back')){ closeScreen(d); return res(); } if (b.dataset.t){ at = +b.dataset.t; sfx('select'); draw(); $(`[data-t="${at}"]`, d).focus({preventScroll: true}); } }); }); }
 async function mainMenu(){ /* window.NET = the online version (accounts, cloud saves, link battles and trades between friends). */
   for (;;){
@@ -1919,9 +1920,9 @@ const MICRO = {
     return {title:`How many ${SP[a].n}?`, secs: Math.max(4, 8 - d*.5)}; },
   type(body, d, end){ const targets = Object.keys(TYPE_COL).filter(t => Object.keys(STRONG).some(a => STRONG[a].includes(t))), T = targets[rnd(targets.length)];
     const good = shuffle(Object.keys(STRONG).filter(a => STRONG[a].includes(T)))[0], bad = shuffle(Object.keys(STRONG).filter(a => !STRONG[a].includes(T) && a !== T)).slice(0, 2);
-    body.innerHTML = `<div class="row" style="justify-content:center">${shuffle([good, ...bad]).map(o => `<button data-v="${o}" style="background:${TYPE_COL[o]};color:#fff;min-width:96px;font-weight:700">${o}</button>`).join('')}</div>`;
+    body.innerHTML = `<div class="row" style="justify-content:center">${shuffle([good, ...bad]).map(o => `<button data-v="${o}" style="background:${TYPE_COL[o]};color:#fff;min-width:96px;font-weight:700">${tyn(o)}</button>`).join('')}</div>`;
     body.onclick = e => { const t = e.target.closest('button'); if (t) end(t.dataset.v === good); };
-    return {title:`Which type is strong against ${T}?`, secs: Math.max(3.5, 7 - d*.3)}; },
+    return {title:`Which type is strong against ${tyn(T)}?`, secs: Math.max(3.5, 7 - d*.3)}; },
   shadow(body, d, end){ const o = shuffle(CATCHABLE.slice()).slice(0, 3), a = o[rnd(3)];
     body.innerHTML = `<div style="height:120px">${mgImg(a, 'shadow')}</div><div class="row" style="justify-content:center;margin-top:8px">${o.map(id => `<button data-v="${id}">${SP[id].n}</button>`).join('')}</div>`;
     $('img', body).style.height = '100%';
@@ -1959,10 +1960,12 @@ function playMicro(kind, d){
   });
 }
 const GATE_GAMES = [['odd','count'], ['type','shadow','count'], ['simon','timing','odd'], ['pairs','simon','shadow','timing']];
+/* what the whirlpool was spinning around: calming one always brings out one of the three that live only there */
+async function whirlMeet(){ await say('Wait. Something was riding that whirlpool, and it looks dizzy and mad…'); const e = ENC.whirl, sp = pickW(e.t), mon = mkMon(sp, wildLv(sp, e.lv[0] + rnd(e.lv[1] - e.lv[0] + 1))); mon.alt = rollAlt(sp); const wipe = await encounterFx(); await afterBattle(await battle(mon, {bg: cur.id, wipe})); }
 async function gateChallenge(n){
   if (await pick(`Whirlpool ${n+1} of 4`, ['Take the challenge', 'Turn back'], `A whirlpool blocks the way. Clear ${GATE_GAMES[n].length} challenges in a row to calm it.`) !== 0) return false;
   for (const k of GATE_GAMES[n]) if (!await playMicro(k, 2 + n*2)){ await say('The whirlpool pushes you back. Try again!'); return false; }
-  G.flags['gate'+n] = 1; save(); await say('The whirlpool calms. The way is open!'); return true;
+  G.flags['gate'+n] = 1; save(); await say('The whirlpool calms. The way is open!'); await whirlMeet(); return true;
 }
 
 
@@ -1982,11 +1985,11 @@ function sheet(m){
   return `<div class="shtop"><img src="${monUrl(m, 'f')}" alt=""><div>${chips(m.sp)}${SP[m.sp].form ? ' ' + SP[m.sp].form : ''}${m.alt ? ' <b class="shiny">★ Star-coloured</b>' : ''}<br>HP <b>${m.hp}/${st.hp}</b> · ${m.lvl >= MAX_LVL ? 'Max level' : `XP ${m.xp}/${need}`}<br><span class="muted">Worth ${monPrice(m).toLocaleString('en-US')} coins${K.length > 1 ? ` · you own ${K.length}` : ''}${isWildLeg(m.sp) ? ' · 20 stat points instead of 15' : ''}</span></div></div>
     <div class="shst">${bar('atk', 'Attack')}${bar('def', 'Defense')}${bar('spd', 'Speed')}</div><div class="shmv">` +
     (S ? (m.lvl >= S.lvl ? `<b>★ ${S.n}</b> ${m.sigpp}/${sigMax(m)} uses${S.pow ? ' · Power ' + S.pow : ''} <span class="muted">${S.d}</span>` : `<span class="muted">★ Signature move unlocks at Lv ${S.lvl}</span>`) + '<br>' : '') +
-    m.mv.map((id, j) => `<span class="chip" style="background:${TYPE_COL[MV[id].t]}">${MV[id].t}</span> <b>${MV[id].n}</b> ${mvInfo(MV[id])} · ${m.pp[j]}/${MV[id].pp}<span class="muted">${mvOdds(MV[id])}</span>`).join('<br>') + '</div>'; }
+    m.mv.map((id, j) => `<span class="chip" style="background:${TYPE_COL[MV[id].t]}">${tyn(MV[id].t)}</span> <b>${MV[id].n}</b> ${mvInfo(MV[id])} · ${m.pp[j]}/${MV[id].pp}<span class="muted">${mvOdds(MV[id])}</span>`).join('<br>') + '</div>'; }
 const sheetTitle = m => `${m.alt ? '★ ' : ''}${nm(m)}${m.nick ? ` <small>(${SP[m.sp].n})</small>` : ''} · Lv ${m.lvl}`;
 /* ---- learning a move with four already known ---- */
 const LOCKED_MV = ['shift']; // Panthara's Form Shift can never be forgotten
-const mvLine = id => `<span class="chip" style="background:${TYPE_COL[MV[id].t]}">${MV[id].t}</span> <b>${MV[id].n}</b><br>${mvInfo(MV[id])} · ${MV[id].pp} uses<span class="muted">${mvOdds(MV[id])}</span>`;
+const mvLine = id => `<span class="chip" style="background:${TYPE_COL[MV[id].t]}">${tyn(MV[id].t)}</span> <b>${MV[id].n}</b><br>${mvInfo(MV[id])} · ${MV[id].pp} uses<span class="muted">${mvOdds(MV[id])}</span>`;
 const sureSwap = async (m, old, id) => await pick('Are you sure?', ['Yes, replace it', 'No, go back'], `<div class="mvwho"><img src="${monUrl(m, 'f')}" alt=""><span>${nm(m)} (Lv ${m.lvl}) will forget <b>${MV[old].n}</b> for good.</span></div><div class="mvsw"><div><small>Forget</small>${mvLine(old)}</div><div><small>Learn</small>${mvLine(id)}</div></div>`) === 0;
 const sureSkip = async (m, id) => await pick('Are you sure?', [`Yes, skip ${MV[id].n}`, 'No, go back'], `${nm(m)} won't learn <b>${MV[id].n}</b> and won't ask again.`) === 0;
 /* ---- evolution, full screen. The new form keeps its level, its Attack, Defense and Speed (the three raven forms roll new ones), and its share of health ----
@@ -2139,7 +2142,7 @@ async function bMenu(){
     if (B.opt.link && c === 'run'){ if (await pick('Give up?', ['Keep fighting', 'Give up the match'], 'The other player wins if you leave now.') === 1) return {t:'quit'}; continue; }
     if (c === 'fight'){ const m = B.me.mon;
       const S = sigOf(m), hasSig = S && m.lvl >= S.lvl;
-      if (m.pp.every(p => p <= 0) && !(hasSig && m.sigpp > 0)){ await bmsg(`${nm(m)} has no move uses left!`); return {t:'move', id:'flail'}; }
+      if (m.pp.every(p => p <= 0) && !(hasSig && m.sigpp > 0)){ await bmsg(`${nm(m)} has no move uses left! All it can do is flail around, and that hurts it too.`); return {t:'move', id:'flail'}; }
       const list = m.mv.map((id, i) => [MV[id].n + (MV[id].p ? effTag(MV[id].t) : ''), id, MV[id].t, `${mvInfo(MV[id])} · ${m.pp[i]}/${MV[id].pp} uses`, m.pp[i] <= 0]);
       const aim = S && S.aim && S.aim(B.me, B.foe); if (S && !hasSig) list.push(['<i>★</i>Signature', 'sig', '', `Unlocks at Lv ${S.lvl}`, true]); /* its own strip on the right, on top of the four moves */ if (hasSig) list.push(['<i>★</i>' + S.n + (DMG_SIGS.has(S.n) ? effTag(S.t, aim) : ''), 'sig', S.t, `${S.pow ? (aim ? `Power ${S.pow}<br>Back line:<br>${nm(aim)}` : 'Power ' + S.pow + '<br>up to ×1.5') : S.secret ? 'Random ▲ move' : 'Minigame'}<br>${m.sigpp}/${sigMax(m)} uses`, m.sigpp <= 0]);
       const mv = await bButtons(list.concat([['<i>◀</i>Back','back']]));
@@ -2176,7 +2179,7 @@ async function useMove(a, d, id){
   if (id === 'sig') return useSig(a, d, S1, T1 !== S1);
   const pi = mon.mv.indexOf(id); if (pi >= 0) mon.pp[pi] = Math.max(0, mon.pp[pi] - 1);
   await bsay(`${name} used ${mv.n}!`, 900);
-  if (mv.e.shift){ await playFx('Psychic', a, a, 0, 'shift'); shiftForm(mon); fx(a, 'evolving'); await wait(700); bRender(); return bmsg(`${name} shifted into ${SP[mon.sp].form}! It is now ${SP[mon.sp].t[0]} type.`); }
+  if (mv.e.shift){ await playFx('Psychic', a, a, 0, 'shift'); shiftForm(mon); fx(a, 'evolving'); await wait(700); bRender(); return bmsg(`${name} shifted into ${SP[mon.sp].form}! It is now ${tyn(SP[mon.sp].t[0])} type.`); }
   if (!roll(mv.a)){ sfx('bump'); popDmg(d, 'MISS'); return bmsg('It missed!'); }
   if (mv.p){
     const tm = typeMult(mv.t, SP[d.mon.sp].t), crit = roll(mv.crit) ? 1.5 : 1;
@@ -2233,7 +2236,7 @@ async function learnMoves(mon){
   if (SP[mon.sp].legend && !SP[mon.sp].egg) return;
   for (const [l, id] of SP[mon.sp].mv){ if (l !== mon.lvl || mon.mv.includes(id)) continue;
     if (mon.mv.length < 4){ mon.mv.push(id); mon.pp.push(MV[id].pp); await bmsg(`${nm(mon)} learned ${MV[id].n}!`); continue; }
-    for (;;){ $('.bmsg', B.root).textContent = `${nm(mon)} wants to learn ${MV[id].n} (${MV[id].t}, ${mvInfo(MV[id])}, ${MV[id].pp} uses). Choose a move to replace.`;
+    for (;;){ $('.bmsg', B.root).textContent = `${nm(mon)} wants to learn ${MV[id].n} (${tyn(MV[id].t)}, ${mvInfo(MV[id])}, ${MV[id].pp} uses). Choose a move to replace.`;
       const c = await bButtons(mon.mv.map((m, i) => [MV[m].n, i, MV[m].t, mvInfo(MV[m]) + ' · ' + MV[m].pp + ' uses']).filter(o => !LOCKED_MV.includes(mon.mv[o[1]])).concat([["Keep my current moves", 'no']]), 'learn');
       if (c === 'no'){ if (!await sureSkip(mon, id)) continue; await bmsg(`${nm(mon)} did not learn ${MV[id].n}.`); break; }
       if (!await sureSwap(mon, mon.mv[+c], id)) continue; const old = MV[mon.mv[+c]].n; mon.mv[+c] = id; mon.pp[+c] = MV[id].pp; await bmsg(`${nm(mon)} forgot ${old} and learned ${MV[id].n}!`); break; } }
@@ -3145,29 +3148,29 @@ async function sigMulti(a, d, type, n, pow, s){ // the same total damage, spread
   for (let i = 0; i < n && left > 0 && d.mon.hp > 0; i++){ const h = Math.ceil(left/(n - i)); left -= h; await playFx(type, a, d, 30); if (await dealDmg(a, d, h, false)) k++; }
   if (k) await bmsg(`Hit ${k} time${k === 1 ? '' : 's'}!` + (tm > 1 ? " It's super effective!" : tm < 1 ? " It's not very effective…" : '')); return k; }
 defSig(['aquaflin','tideclaw','oceanarion'], {n:'Bubble Barrage', pow:80, lvl:6, t:'Water', game:'bubbles', d:'Six bubbles slam the foe; the more you pop, the harder they hit.', fx: (a, d, s) => sigMulti(a, d, 'Water', 6, 80, s)});
-defSig(['verdantip','leafshell','canoplant'], {n:'Deep Roots', lvl:7, t:'Grass', game:'hold', d:'Heals up to half its health; a perfect release also raises Defense.', fx: async (a, d, s) => { await sigHeal(a, s*.5); if (s >= .8) await changeStage(a, 'def', 1); }});
+defSig(['verdantip','leafshell','canoplant'], {n:'Deep Roots', uses:5, lvl:7, t:'Grass', game:'hold', d:'Heals up to half its health; a perfect release also raises Defense.', fx: async (a, d, s) => { await sigHeal(a, s*.5); if (s >= .8) await changeStage(a, 'def', 1); }});
 defSig(['torigaze','kitsunari','pagodera'], {n:'Thousand Foxfires', pow:80, lvl:6, t:'Fire', game:'lanterns', d:'Lights a swarm of foxfires and sends them all at once. A good result also raises Speed.', fx: async (a, d, s) => { await sigHit(a, d, 'Fire', 80, s); if (s >= .6 && a.mon.hp > 0) await changeStage(a, 'spd', 1); }});
 defSig(['flamepelt'], {n:'Wildfire', pow:85, lvl:6, t:'Fire', game:'mash', d:'The faster you tap, the hotter it burns; a strong result always leaves a burn.', fx: async (a, d, s) => { if (await sigHit(a, d, 'Fire', 85, s) && s >= .7) await applyStatus(d, 'burn', true); }});
 defSig(['lunapup'], {n:'Moon Howl', lvl:8, t:'Normal', game:'swipes', d:'Raises Attack by up to 3 stages.', fx: async (a, d, s) => { const n = Math.round(s*3); await playFx('Normal', a, a, 0); if (n) await changeStage(a, 'atk', n); else await bmsg('It fizzled…'); }});
 defSig(['gearlet'], {n:'Overclock', pow:60, lvl:9, t:'Steel', game:'gear', d:'A steel hit that strips the foe\'s Defense, one stage per notch you land.', fx: async (a, d, s) => { if (await sigHit(a, d, 'Steel', 60, s) && d.mon.hp > 0 && Math.round(s*3)) await changeStage(d, 'def', -Math.round(s*3)); }});
-defSig(['pebblit'], {n:'Rock Wall', lvl:10, t:'Rock', game:'stack', d:'Builds a shield that soaks up damage; a better stack means a thicker wall.', fx: async (a, d, s) => { const v = Math.round(s*.5*statsOf(a.mon).hp); await playFx('Rock', a, a, 0); if (!v) return bmsg('The wall crumbled…'); a.shield += v; bRender(); await bmsg(`${who(a)} raised a wall that absorbs ${v} damage!`); }});
+defSig(['pebblit'], {n:'Rock Wall', uses:5, lvl:10, t:'Rock', game:'stack', d:'Builds a shield that soaks up damage; a better stack means a thicker wall.', fx: async (a, d, s) => { const v = Math.round(s*.5*statsOf(a.mon).hp); await playFx('Rock', a, a, 0); if (!v) return bmsg('The wall crumbled…'); a.shield += v; bRender(); await bmsg(`${who(a)} raised a wall that absorbs ${v} damage!`); }});
 defSig(['bramblee'], {n:'Quill Volley', pow:75, lvl:7, t:'Poison', game:'targets', d:'Five quills; the more targets you tap, the harder they hit. Four or more also poisons.', fx: async (a, d, s) => { const k = await sigMulti(a, d, 'Poison', 5, 75, s); if (k && s >= .8) await applyStatus(d, 'poison', true); }});
 defSig(['driftbreeze'], {n:'Tailwind', lvl:8, t:'Flying', game:'catch', d:'Dodges the next 1 or 2 attacks completely and raises Speed.', fx: async (a, d, s) => { const n = Math.round(s*2); await playFx('Flying', a, a, 0); if (!n) return bmsg('The wind died down…'); a.dodge += n; bRender(); await bmsg(`${who(a)} will dodge the next ${n === 1 ? 'attack' : n + ' attacks'}!`); await changeStage(a, 'spd', 1); }});
-defSig(['voltibble'], {n:'Overcharge', pow:80, lvl:9, t:'Electric', game:'chain', d:'More correct commands means a bigger shock; a perfect chain paralyses.', fx: async (a, d, s) => { if (await sigHit(a, d, 'Electric', 80, s) && s >= .99) await applyStatus(d, 'para', true); }});
+defSig(['voltibble'], {n:'Overcharge', pow:80, lvl:9, t:'Electric', game:'chain', d:'More correct commands means a bigger shock; a perfect chain paralyses half the time.', fx: async (a, d, s) => { if (await sigHit(a, d, 'Electric', 80, s) && s >= .99 && roll(50)) await applyStatus(d, 'para', true); }});
 defSig(['froston'], {n:'Deep Freeze', pow:50, lvl:10, t:'Ice', game:'order', d:'An icy hit that freezes the foe solid for up to 2 turns.', fx: async (a, d, s) => { const n = Math.round(s*2); if (await sigHit(a, d, 'Ice', 50, s) && d.mon.hp > 0 && n){ d.skip += n; bRender(); await bmsg(`${who(d)} is frozen solid for ${n} turn${n > 1 ? 's' : ''}!`); } }});
-defSig(['mushrune'], {n:'Lullaby Spores', hex:1, lvl:8, t:'Grass', game:'rhythm', d:'Stay on the beat to put the foe to sleep and heal a little.', fx: async (a, d, s) => { await playFx('Grass', a, d, 0); if (roll(s*100)) await applyStatus(d, 'sleep'); else await bmsg('The spores drifted away…'); if (s > 0) await sigHeal(a, s*.2); }});
+defSig(['mushrune'], {n:'Lullaby Spores', uses:5, hex:1, lvl:8, t:'Grass', game:'rhythm', d:'Stay on the beat to put the foe to sleep and heal a little. At best the sleep works half the time.', fx: async (a, d, s) => { await playFx('Grass', a, d, 0); if (roll(s*50)) await applyStatus(d, 'sleep'); else await bmsg('The spores drifted away…'); if (s > 0) await sigHeal(a, s*.2); }});
 defSig(['shardon'], {n:'Shadow Strike', pow:80, lvl:10, t:'Dark', game:'whack', d:'Breaks through shields and dodges; a strong result lowers the foe\'s Attack.', fx: async (a, d, s) => { d.shield = 0; d.dodge = 0; if (await sigHit(a, d, 'Dark', 80, s) && d.mon.hp > 0 && s >= .8) await changeStage(d, 'atk', -1); }});
 defSig(['scrapwing'], {n:'Steel Dive', pow:80, lvl:9, t:'Flying', game:'lanes', d:'A heavy dive; every lane you fail to dodge costs you recoil.', fx: async (a, d, s) => { const hit = await sigHit(a, d, 'Flying', 80, s), rc = Math.min(a.mon.hp - 1, Math.round((1 - s)*10)); if (hit && rc > 0){ a.mon.hp -= rc; fx(a, 'hit'); bRender(); await bmsg(`${who(a)} is hurt by the rough landing.`); } }});
-defSig(['deweev','stagranopy'], {n:'Dew Drain', pow:75, lvl:7, t:'Bug', game:'dew', d:'Every drop you catch adds damage, and half of it comes back as health.', fx: async (a, d, s) => { const h = await sigHit(a, d, 'Bug', 75, s); if (h && a.mon.hp > 0) await sigHeal(a, h*.5/statsOf(a.mon).hp); }});
-defSig(['coralotl','reefguardian'], {n:'Coral Bloom', lvl:8, t:'Water', game:'trace', d:'Heals up to 40% health and cures status; a full trace also raises Defense.', fx: async (a, d, s) => { await sigHeal(a, s*.4); if (a.mon.st){ a.mon.st = null; a.mon.slp = 0; bRender(); } if (s >= .99) await changeStage(a, 'def', 1); }});
-defSig(['nautilux'], {n:'Pearl Shuffle', lvl:10, t:'Water', game:'shells', d:'Hides in its shell: a shield that soaks up damage, and the foe slows down.', fx: async (a, d, s) => { const v = Math.round(s*.4*statsOf(a.mon).hp); await playFx('Water', a, a, 0); if (!v) return bmsg('The pearl got away…'); a.shield += v; bRender(); await bmsg(`${who(a)}'s shell will absorb ${v} damage!`); if (d.mon.hp > 0) await changeStage(d, 'spd', -1); }});
+defSig(['deweev','stagranopy'], {n:'Dew Drain', uses:5, pow:75, lvl:7, t:'Bug', game:'dew', d:'Every drop you catch adds damage, and half of it comes back as health.', fx: async (a, d, s) => { const h = await sigHit(a, d, 'Bug', 75, s); if (h && a.mon.hp > 0) await sigHeal(a, h*.5/statsOf(a.mon).hp); }});
+defSig(['coralotl','reefguardian'], {n:'Coral Bloom', uses:5, lvl:8, t:'Water', game:'trace', d:'Heals up to 40% health and cures status; a full trace also raises Defense.', fx: async (a, d, s) => { await sigHeal(a, s*.4); if (a.mon.st){ a.mon.st = null; a.mon.slp = 0; bRender(); } if (s >= .99) await changeStage(a, 'def', 1); }});
+defSig(['nautilux'], {n:'Pearl Shuffle', uses:5, lvl:10, t:'Water', game:'shells', d:'Hides in its shell: a shield that soaks up damage, and the foe slows down.', fx: async (a, d, s) => { const v = Math.round(s*.4*statsOf(a.mon).hp); await playFx('Water', a, a, 0); if (!v) return bmsg('The pearl got away…'); a.shield += v; bRender(); await bmsg(`${who(a)}'s shell will absorb ${v} damage!`); if (d.mon.hp > 0) await changeStage(d, 'spd', -1); }});
 defSig(['slatepaw'], {n:'Stone Flurry', pow:85, lvl:9, t:'Fighting', game:'boxing', d:'Five punches; the more pads you hit, the harder they land.', fx: (a, d, s) => sigMulti(a, d, 'Fighting', 5, 85, s)});
 defSig(['fulgaris'], {n:'Flash Step', pow:75, lvl:9, t:'Electric', game:'flash', d:'A lightning strike; fast reactions also dodge the next attack.', fx: async (a, d, s) => { await sigHit(a, d, 'Electric', 75, s); if (s >= .6 && a.mon.hp > 0){ a.dodge += 1; bRender(); await bmsg(`${who(a)} is ready to dodge the next attack!`); } }});
 defSig(['kilngolin'], {n:'Kiln Blast', pow:70, lvl:10, t:'Fire', game:'kiln', d:'A blast of heat, then the kiln stays hot: its next attack hits harder.', fx: async (a, d, s) => { await sigHit(a, d, 'Fire', 70, s); if (s > .3){ a.amp = 1 + .6*s; bRender(); } }});
-defSig(['capycaiman'], {n:'Citrus Calm', lvl:1, t:'Grass', game:'balance', d:'Heals up to half its health, cures status and lowers the foe\'s Attack.', fx: async (a, d, s) => { await sigHeal(a, s*.5); if (a.mon.st){ a.mon.st = null; a.mon.slp = 0; bRender(); } if (s >= .5 && d.mon.hp > 0) await changeStage(d, 'atk', -1); }});
+defSig(['capycaiman'], {n:'Citrus Calm', uses:5, lvl:1, t:'Grass', game:'balance', d:'Heals up to half its health, cures status and lowers the foe\'s Attack.', fx: async (a, d, s) => { await sigHeal(a, s*.5); if (a.mon.st){ a.mon.st = null; a.mon.slp = 0; bRender(); } if (s >= .5 && d.mon.hp > 0) await changeStage(d, 'atk', -1); }});
 defSig(['panthara','panthara_s'], {n:'Spirit Sight', lvl:1, t:'Psychic', game:'memory', d:'Foresees the foe: its next attack hits up to 2.5 times as hard. A perfect read also dodges one attack.', fx: async (a, d, s) => { await playFx('Psychic', a, a, 0); if (s <= 0) return bmsg('The vision faded…'); a.amp = 1 + 1.5*s; if (s >= .99) a.dodge += 1; bRender(); await bmsg(`${who(a)} sees the opening! Its next attack will be ${(1 + 1.5*s).toFixed(1)} times as strong.`); }});
 /* the three egg legendaries */
-defSig(['stellarina'], {n:'Royal Sanctuary', uses:1, lvl:1, t:'Princess', game:'gems', d:'The enemy cannot attack her for 2 turns. A good score also restores up to a quarter of her health. 1 use until you rest.', fx: async (a, d, s) => { a.ward = 2; bRender(); await bmsg(`A royal guard surrounds ${who(a)}! She can't be attacked for 2 turns.`); if (s > 0 && a.mon.hp < statsOf(a.mon).hp) await sigHeal(a, s*.25); }});
+defSig(['stellarina'], {n:'Royal Sanctuary', uses:2, lvl:1, t:'Princess', game:'gems', d:'The enemy cannot attack her for 2 turns. A good score also restores up to a quarter of her health. 2 uses until you rest.', fx: async (a, d, s) => { a.ward = 2; bRender(); await bmsg(`A royal guard surrounds ${who(a)}! She can't be attacked for 2 turns.`); if (s > 0 && a.mon.hp < statsOf(a.mon).hp) await sigHeal(a, s*.25); }});
 defSig(['atomogryph'], {n:'Plasma Breath', pow:100, uses:5, lvl:1, t:'Radioactive', game:'aim', d:'A colossal ray of atomic plasma that leaves the enemy unable to move for 1 turn.', fx: async (a, d, s) => { if (await sigHit(a, d, 'Radioactive', 100, s) && d.mon.hp > 0){ d.skip = Math.max(d.skip, 1); d.why = 'plasma'; bRender(); await bmsg(`${who(d)} is paralyzed by the plasma for 1 turn!`); } }});
 /* Void Slip goes past the creature in front: against a trainer it hits whoever is next in line (that one flinches when it comes out). With nobody left in line, or in the wild, it hits the creature in front. */
 const nextInLine = (a, d) => a === B.me && B.opt.trainer ? B.opt.trainer.team.find(m => m.hp > 0 && m !== d.mon) : B.opt.link ? G.team.find(m => m.hp > 0 && m !== d.mon) : null;
@@ -3177,17 +3180,17 @@ defSig(['nullophis'], {n:'Void Slip', pow:120, uses:3, lvl:1, t:'Void', game:'ri
   await bmsg(`Back-line attack! ${nm(d.mon)} was skipped, and ${nm(next) === nm(d.mon) ? 'the other ' : ''}${nm(next)}, waiting behind it, took ${dmg} damage!${tm > 1 ? " It's super effective!" : tm < 1 ? " It's not very effective…" : ''}`);
   if (next.hp <= 0){ delete next.flinch; sfx('faint'); await bmsg(`${nm(next)} fainted before it could even come out!`); if (a === B.me) await shareXp(bxp(next), new Set([a.mon])); } else await bmsg(`${nm(next)} (${next.hp}/${statsOf(next).hp} HP) will flinch when it comes out!`); card.remove(); }});
 /* the new starters */
-defSig(['buflet','mossbufo','bufotoxic'], {n:'Toad Fortress', lvl:6, t:'Water', game:'tongue', d:'A bellyful of flies becomes a wall of slime: a shield that soaks up damage and raises Defense. A big meal also poisons the foe.', fx: async (a, d, s) => { const v = Math.round((.12 + s*.33)*statsOf(a.mon).hp); await playFx('Water', a, a, 0); a.shield += v; bRender(); await bmsg(`${who(a)} puffs up behind slime that will absorb ${v} damage!`); await changeStage(a, 'def', 1); if (s >= .7 && d.mon.hp > 0) await applyStatus(d, 'poison', true); }});
+defSig(['buflet','mossbufo','bufotoxic'], {n:'Toad Fortress', uses:5, lvl:6, t:'Water', game:'tongue', d:'A bellyful of flies becomes a wall of slime: a shield that soaks up damage and raises Defense. A big meal also poisons the foe.', fx: async (a, d, s) => { const v = Math.round((.12 + s*.33)*statsOf(a.mon).hp); await playFx('Water', a, a, 0); a.shield += v; bRender(); await bmsg(`${who(a)} puffs up behind slime that will absorb ${v} damage!`); await changeStage(a, 'def', 1); if (s >= .7 && d.mon.hp > 0) await applyStatus(d, 'poison', true); }});
 defSig(['spidbud','bloomweaver','orchidula'], {n:'Web of Petals', pow:80, lvl:6, t:'Grass', game:'web', d:'Spins a web around the foe before it can blink. A well made web holds it still for its next turn.', fx: async (a, d, s) => { if (await sigHit(a, d, 'Grass', 80, s) && d.mon.hp > 0){ if (s >= .75){ d.skip = Math.max(d.skip, 1); d.why = 'web'; bRender(); await bmsg(`${who(d)} is stuck in the web!`); } else await changeStage(d, 'spd', -1); } }});
 /* the sea */
 defSig(['bluefin'], {n:'Cobalt Charge', pow:85, lvl:9, t:'Water', game:'race', d:'Full speed, armor first. A fast swim also raises Defense.', fx: async (a, d, s) => { await sigHit(a, d, 'Water', 85, s); if (s >= .7 && a.mon.hp > 0) await changeStage(a, 'def', 1); }});
-defSig(['yellowfin'], {n:'Lightning Sickle', pow:80, lvl:9, t:'Electric', game:'circuit', d:'Runs a spark down its fins and cuts with it. A clean run paralyses.', fx: async (a, d, s) => { if (await sigHit(a, d, 'Electric', 80, s) && s >= .85) await applyStatus(d, 'para', true); }});
+defSig(['yellowfin'], {n:'Lightning Sickle', pow:80, lvl:9, t:'Electric', game:'circuit', d:'Runs a spark down its fins and cuts with it. A clean run paralyses half the time.', fx: async (a, d, s) => { if (await sigHit(a, d, 'Electric', 80, s) && s >= .85 && roll(50)) await applyStatus(d, 'para', true); }});
 defSig(['bigeye'], {n:'Abyss Stare', pow:75, lvl:9, t:'Dark', game:'spotlight', d:'Two headlights out of the deep. The foe\'s Attack drops, and with a good search its Defense too.', fx: async (a, d, s) => { if (await sigHit(a, d, 'Dark', 75, s) && d.mon.hp > 0){ await changeStage(d, 'atk', -1); if (s >= .75) await changeStage(d, 'def', -1); } }});
-defSig(['luminangler'], {n:'Lantern Feast', pow:75, lvl:9, t:'Dark', game:'lure', d:'Follow the pretty light… Heals by up to two thirds of the damage it bites off.', fx: async (a, d, s) => { const h = await sigHit(a, d, 'Dark', 75, s); if (h && a.mon.hp > 0) await sigHeal(a, h*(.25 + s*.42)/statsOf(a.mon).hp); }});
-defSig(['pearlclam'], {n:'Pearl Juggle', lvl:9, t:'Water', game:'juggle', d:'Heals up to 45% health and cures status. A great show raises Attack by 2.', fx: async (a, d, s) => { await sigHeal(a, s*.45); if (a.mon.st){ a.mon.st = null; a.mon.slp = 0; bRender(); } if (s >= .75) await changeStage(a, 'atk', 2); }});
+defSig(['luminangler'], {n:'Lantern Feast', uses:5, pow:75, lvl:9, t:'Dark', game:'lure', d:'Follow the pretty light… Heals by up to two thirds of the damage it bites off.', fx: async (a, d, s) => { const h = await sigHit(a, d, 'Dark', 75, s); if (h && a.mon.hp > 0) await sigHeal(a, h*(.25 + s*.42)/statsOf(a.mon).hp); }});
+defSig(['pearlclam'], {n:'Pearl Juggle', uses:5, lvl:9, t:'Water', game:'juggle', d:'Heals up to 45% health and cures status. A great show raises Attack by 2.', fx: async (a, d, s) => { await sigHeal(a, s*.45); if (a.mon.st){ a.mon.st = null; a.mon.slp = 0; bRender(); } if (s >= .75) await changeStage(a, 'atk', 2); }});
 defSig(['corahorse'], {n:'Coral Chorus', lvl:9, t:'Water', game:'chorus', d:'A song from the reef: raises Speed and Attack. A perfect one also dodges the next attack.', fx: async (a, d, s) => { await playFx('Water', a, a, 0); if (s < .2) return bmsg('Nobody clapped…'); await changeStage(a, 'spd', s >= .6 ? 2 : 1); await changeStage(a, 'atk', 1); if (s >= .99){ a.dodge += 1; bRender(); await bmsg(`${who(a)} will dodge the next attack!`); } }});
 /* the old well */
-defSig(['pebblefry','reefmaw','goliathmaw'], {n:'Swallow Whole', pow:80, lvl:7, t:'Rock', game:'hold', d:'Opens up and inhales. A good gulp also heals it by up to a third of the damage.', fx: async (a, d, s) => { const h = await sigHit(a, d, 'Rock', 80, s); if (h && a.mon.hp > 0 && s >= .4) await sigHeal(a, h*s*.33/statsOf(a.mon).hp); }});
+defSig(['pebblefry','reefmaw','goliathmaw'], {n:'Swallow Whole', uses:5, pow:80, lvl:7, t:'Rock', game:'hold', d:'Opens up and inhales. A good gulp also heals it by up to a third of the damage.', fx: async (a, d, s) => { const h = await sigHit(a, d, 'Rock', 80, s); if (h && a.mon.hp > 0 && s >= .4) await sigHeal(a, h*s*.33/statsOf(a.mon).hp); }});
 defSig(['abyssalmaw'], {n:'Nine Fathoms Down', pow:105, uses:3, lvl:1, t:'Ghost', game:'lanterns', d:'Its lanterns go out one by one, and then so do you. Lowers the foe\'s Speed, and a great one its Attack too.', fx: async (a, d, s) => { if (await sigHit(a, d, 'Ghost', 105, s) && d.mon.hp > 0){ await changeStage(d, 'spd', -1); if (s >= .75) await changeStage(d, 'atk', -1); } }});
 /* ice */
 defSig(['glaciop','rimeling','borealis'], {n:'Aurora Rush', pow:70, lvl:9, t:'Ice', game:'chip', d:'A charge wrapped in northern lights. The enemy slows down and this creature speeds up.', fx: async (a, d, s) => { if (!await sigHit(a, d, 'Ice', 70, s)) return; if (d.mon.hp > 0) await changeStage(d, 'spd', s >= .6 ? -2 : -1); if (a.mon.hp > 0) await changeStage(a, 'spd', 1); }});
@@ -3248,14 +3251,14 @@ Object.assign(ACT, {
     return {title:'Peck the weak point! Dead centre, 5 times.', secs: 11, final: () => s/n}; }
 });
 
-defSig(['dewglass','terraglass'], {n:'Glass Belly', pow:70, lvl:7, t:'Water', game:'ripple', d:'Rings the foe\'s ears with a wave out of its see-through belly. What is left in there becomes a shield. You can see its lunch.', fx: async (a, d, s) => { await sigHit(a, d, 'Water', 70, s); const v = Math.round(s*.3*statsOf(a.mon).hp); if (v > 0 && a.mon.hp > 0){ a.shield += v; bRender(); await bmsg(`${who(a)}'s glass belly will absorb ${v} damage!`); } }});
+defSig(['dewglass','terraglass'], {n:'Glass Belly', uses:5, pow:70, lvl:7, t:'Water', game:'ripple', d:'Rings the foe\'s ears with a wave out of its see-through belly. What is left in there becomes a shield. You can see its lunch.', fx: async (a, d, s) => { await sigHit(a, d, 'Water', 70, s); const v = Math.round(s*.3*statsOf(a.mon).hp); if (v > 0 && a.mon.hp > 0){ a.shield += v; bRender(); await bmsg(`${who(a)}'s glass belly will absorb ${v} damage!`); } }});
 defSig(['splintail','barkadillo'], {n:'Timber Roll', pow:80, lvl:7, t:'Grass', game:'roll', d:'Curls into a ball of bark and flattens whatever is in the way. A clean roll also raises Defense.', fx: async (a, d, s) => { await sigHit(a, d, 'Grass', 80, s); if (s >= .7 && a.mon.hp > 0) await changeStage(a, 'def', 1); }});
 defSig(['ferrospine'], {n:'Magnet Storm', pow:80, lvl:8, t:'Steel', game:'magnet', d:'Pulls in every loose needle, then lets them all go at once. A full load drags the foe\'s Speed down by 2.', fx: async (a, d, s) => { const k = await sigMulti(a, d, 'Steel', 6, 80, s); if (k && d.mon.hp > 0 && s >= .5) await changeStage(d, 'spd', s >= .95 ? -2 : -1); }});
-defSig(['waxwing','tallowmoth'], {n:'Candle Vigil', pow:70, lvl:7, t:'Fire', game:'candles', d:'A hundred little flames. It heals from their warmth, and a good vigil leaves the foe burning.', fx: async (a, d, s) => { const h = await sigHit(a, d, 'Fire', 70, s); if (h && s >= .7) await applyStatus(d, 'burn', true); if (s >= .3 && a.mon.hp > 0 && a.mon.hp < statsOf(a.mon).hp) await sigHeal(a, s*.2); }});
+defSig(['waxwing','tallowmoth'], {n:'Candle Vigil', uses:5, pow:70, lvl:7, t:'Fire', game:'candles', d:'A hundred little flames. It heals from their warmth, and a good vigil leaves the foe burning.', fx: async (a, d, s) => { const h = await sigHit(a, d, 'Fire', 70, s); if (h && s >= .7) await applyStatus(d, 'burn', true); if (s >= .3 && a.mon.hp > 0 && a.mon.hp < statsOf(a.mon).hp) await sigHeal(a, s*.2); }});
 defSig(['corvlet'], {n:'Shiny Thief', pow:60, lvl:6, t:'Dark', game:'shiny', d:'Pecks the foe and flies off with its courage: the foe loses Attack, and Corvlet gains it.', fx: async (a, d, s) => { if (!await sigHit(a, d, 'Dark', 60, s) || s < .4) return; if (d.mon.hp > 0) await changeStage(d, 'atk', -1); if (a.mon.hp > 0) await changeStage(a, 'atk', 1); }});
 /* the three ravens: one is all speed, one is all armor, one is all beak */
 defSig(['corvavent'], {n:'Seen It Coming', pow:80, uses:4, lvl:1, t:'Psychic', game:'opposite', d:'It was already behind you. Speed goes up by 2, and it dodges the next attack, or the next two after a perfect read.', fx: async (a, d, s) => { await sigHit(a, d, 'Psychic', 80, s); if (a.mon.hp <= 0) return; if (s >= .4){ const n = s >= .99 ? 2 : 1; a.dodge += n; bRender(); await bmsg(`${who(a)} already knows how to dodge the next ${n === 1 ? 'attack' : n + ' attacks'}!`); } await changeStage(a, 'spd', 2); }});
-defSig(['corvalloy'], {n:'Iron Aviary', pow:60, uses:4, lvl:1, t:'Steel', game:'plates', d:'Slams its wings shut: a wall of steel feathers that soaks up as much as half its health, and Defense goes up by 1, or 2 after a perfect guard.', fx: async (a, d, s) => { await sigHit(a, d, 'Steel', 60, s); if (a.mon.hp <= 0) return; const v = Math.round((.12 + s*.38)*statsOf(a.mon).hp); a.shield += v; bRender(); await bmsg(`${who(a)} is locked behind steel feathers that will absorb ${v} damage!`); await changeStage(a, 'def', s >= .99 ? 2 : 1); }});
+defSig(['corvalloy'], {n:'Iron Aviary', uses:5, pow:60, lvl:1, t:'Steel', game:'plates', d:'Slams its wings shut: a wall of steel feathers that soaks up as much as half its health, and Defense goes up by 1, or 2 after a perfect guard.', fx: async (a, d, s) => { await sigHit(a, d, 'Steel', 60, s); if (a.mon.hp <= 0) return; const v = Math.round((.12 + s*.38)*statsOf(a.mon).hp); a.shield += v; bRender(); await bmsg(`${who(a)} is locked behind steel feathers that will absorb ${v} damage!`); await changeStage(a, 'def', s >= .99 ? 2 : 1); }});
 defSig(['corvaglace'], {n:'Shatterbeak', pow:110, uses:3, lvl:1, t:'Ice', game:'crackice', d:'One peck, straight through shields and dodges, right where it hurts. A clean strike also freezes the foe for a turn.', fx: async (a, d, s) => { if (d.shield > 0 || d.dodge > 0){ d.shield = d.dodge = 0; bRender(); await bmsg(`${who(a)} pecks straight through ${who(d)}'s guard!`); } if (await sigHit(a, d, 'Ice', 110, s) && d.mon.hp > 0 && s >= .8){ d.skip = Math.max(d.skip, 1); bRender(); await bmsg(`${who(d)} is frozen solid for 1 turn!`); } }});
 
 /* ---- how the new moves look ---- */
@@ -5347,7 +5350,7 @@ async function coachTalk(){
   for (;;){ const c = await pick(COACH, ['Train one creature', 'Swap signature moves', 'Leave'], quip(Q_COACH) + '<br><br><span class="muted">One creature of yours against one of mine, same level. Win and it learns <b>★ Secret Power</b>.</span>');
     if (c === 0){ const m = await trainee(); if (m) await coachFight(m); } else if (c === 1) await sigSwap(); else return; } }
 async function coachFight(m){
-  const {foe, wall} = coachFoe(m), real = G.team; restMon(m); await say(`${COACH}: ${nm(m)}? Fine. ${wall ? `Good luck even scratching ${SP[foe.sp].n}. It's basically a wall with a butt.` : `Say hello to ${SP[foe.sp].n}. It eats ${SP[m.sp].t[0]} types for breakfast. And lunch.`}`);
+  const {foe, wall} = coachFoe(m), real = G.team; restMon(m); await say(`${COACH}: ${nm(m)}? Fine. ${wall ? `Good luck even scratching ${SP[foe.sp].n}. It's basically a wall with a butt.` : `Say hello to ${SP[foe.sp].n}. It eats ${tyn(SP[m.sp].t[0])} types for breakfast. And lunch.`}`);
   G.realTeam = real; G.noSave = 1; G.team = [m]; let r = null; try { const wipe = await encounterFx(); r = await battle(foe, {trainer: {name: COACH, team: [foe], boss: 1}, xp: .5, pay: .25, cab: 1, bg: 'gym4', wipe}); } finally { G.team = real; delete G.realTeam; delete G.noSave; }
   restMon(m); grace = 4; if (r !== 'won'){ save(); return say(`${COACH}: "${quip(Q_COACHWIN)}"\n${nm(m)} has been healed.`); }
   if (m.sec){ save(); return say(`${COACH}: "Again?! ${nm(m)} already knows my secret. I have nothing left to teach. I have nothing left at all."\n${nm(m)} has been healed.`); }
@@ -6001,6 +6004,7 @@ async function trainerApproach(t){
 }
 function changeMap(id, x, y, dir){ chunks.clear();
   for (const k in G.flags) if (G.flags[k] === 'gone') delete G.flags[k];
+  if (id !== 'lake') for (const k in G.flags) if (/^gate\d$/.test(k)) delete G.flags[k]; /* the whirlpools start turning again once you leave the lake */
   cur = MAPS[id]; G.map = id; bgLoad(id); P.x = P.px = x; P.y = P.py = y; P.dir = dir || P.dir; P.moving = false; P.hop = 0; clearTricks(); grace = 3; edit = null; if (id !== 'arcade' && id !== 'cellar') clawBin = null; /* leaving the arcade restocks the claw machine */ arcadeKid(); salonFit(); resetTrainers(); setMusic(musicFor()); editLabel();
   toast(cur.name); save();
 }
@@ -6427,10 +6431,13 @@ function titleSky(cvs){ // purple sparks rise on Panthara's side, snow falls on 
       else { c.strokeStyle = '#cdf3ff'; c.lineWidth = 1; c.beginPath(); for (let j = 0; j < 3; j++){ const q = j*1.047 + t/4000, X = Math.cos(q)*p.z*1.7, Y = Math.sin(q)*p.z*1.7; c.moveTo(x - X, y - Y); c.lineTo(x + X, y + Y); } c.stroke(); } }
     if (!still) requestAnimationFrame(frame); };
   requestAnimationFrame(frame); }
+/* English or Spanish: index.html loads the matching script (js/game.js or js/game.es.js), so a switch starts the page again. Saved games are the same in both */
+const ES = window.PMLANG === 'es';
+function setLang(l){ if ((l === 'es') === ES) return; try { localStorage.setItem('pm_lang', l); } catch (e){} try { window.name = 'pm_lang_' + l; } catch (e){} location.reload(); }
 async function title(){
   let s = loadSave();
-  const c = await new Promise(res => { const d = openScreen(`<canvas></canvas><div class="tface tp"><img src="assets/title/panther.webp" alt=""><img src="assets/title/panther_eyes.webp" alt=""></div><div class="tface tc"><img src="assets/title/cryo.webp" alt=""><img src="assets/title/cryo_eyes.webp" alt=""></div><div class="tmid"><h1>Pocket <br>Monsters</h1><div class="sub">A creature capture adventure</div><div class="spr">${STARTERS.map(x => `<img src="${sprUrl(x, 'f')}" alt="">`).join('')}</div><div class="col" style="width:min(80%,280px)">${s ? '<button class="pri" data-c="cont">Continue</button>' : ''}<button class="${s ? '' : 'pri'}" data-c="new">New game</button><button data-c="load">Load Saved Game</button></div></div>`, 'title'); titleSky($('canvas', d)); if (window.NET) NET.title(d, () => { closeScreen(d); res('again'); });
-    d.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.c){ closeScreen(d); res(b.dataset.c); } }); });
+  const c = await new Promise(res => { const d = openScreen(`<canvas></canvas><div class="tface tp"><img src="assets/title/panther.webp" alt=""><img src="assets/title/panther_eyes.webp" alt=""></div><div class="tface tc"><img src="assets/title/cryo.webp" alt=""><img src="assets/title/cryo_eyes.webp" alt=""></div><div class="tmid"><h1>Pocket <br>Monsters</h1><div class="sub">A creature capture adventure</div><div class="spr">${STARTERS.map(x => `<img src="${sprUrl(x, 'f')}" alt="">`).join('')}</div><div class="col" style="width:min(80%,280px)">${s ? '<button class="pri" data-c="cont">Continue</button>' : ''}<button class="${s ? '' : 'pri'}" data-c="new">New game</button><button data-c="load">Load Saved Game</button></div></div><div class="lang" role="group" aria-label="Language"><button data-lang="en" aria-label="English" class="${ES ? '' : 'on'}">EN</button><button data-lang="es" aria-label="Español" class="${ES ? 'on' : ''}">SP</button></div>`, 'title'); titleSky($('canvas', d)); if (window.NET) NET.title(d, () => { closeScreen(d); res('again'); });
+    d.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.lang) return setLang(b.dataset.lang); if (b && b.dataset.c){ closeScreen(d); res(b.dataset.c); } }); });
   if (c === 'again') return title();
   if (window.NET){ await NET.settle(); const s2 = loadSave(); if (c === 'cont' ? !s2 : !!s2 !== !!s) return title(); s = s2; } /* the newest of the two saves, this browser's or the online one */
   if (c === 'cont'){ G = s; return enterWorld(); }
